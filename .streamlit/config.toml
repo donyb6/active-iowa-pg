@@ -1,0 +1,26 @@
+[theme]
+font = "Google Sans Flex:https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&display=swap"
+codeFont = "JetBrains Mono:https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap"
+baseRadius = "large"
+
+[theme.light]
+primaryColor = "#c2570a"
+backgroundColor = "#f4f5f7"
+secondaryBackgroundColor = "#ffffff"
+textColor = "#1a1d24"
+borderColor = "#dfe3ea"
+
+[theme.light.sidebar]
+backgroundColor = "#ffffff"
+secondaryBackgroundColor = "#f4f5f7"
+
+[theme.dark]
+primaryColor = "#f59e42"
+backgroundColor = "#0e1014"
+secondaryBackgroundColor = "#161a21"
+textColor = "#e9ecf1"
+borderColor = "#262c38"
+
+[theme.dark.sidebar]
+backgroundColor = "#12151b"
+secondaryBackgroundColor = "#161a21"
