@@ -264,7 +264,7 @@ def cleaning_by_pass():
         ORDER BY 1, 3 DESC
     """)
     
-#app shell
+# app shell
 @st.cache_data(ttl=CACHE_SECONDS)
 def app_meta():
     return run("""
@@ -272,7 +272,50 @@ def app_meta():
                MIN(d.calendar_year) AS year_min,
                MAX(d.calendar_year) AS year_max,
                (SELECT MAX(loaded_at) FROM silver.iowa_businesses) AS refreshed_at
-        FROM gold.fact_business_entity f
-        JOIN gold.dim_date d ON d.date_key = f.effective_date_key    
+        FROM gold.fact_business_entity AS f
+        JOIN gold.dim_date AS d 
+            ON d.date_key = f.effective_date_key    
     """)
     
+# outside iowa
+@st.cache_data(ttl=CACHE_SECONDS)
+def country_counts():
+    return run("""
+        SELECT l.country, COUNT(*) AS entities
+        FROM gold.fact_business_entity AS f
+        JOIN gold.dim_location AS l 
+            ON l.location_key = f.ho_location_key
+        WHERE l.region_group IN ('INTERNATIONAL', 'US TERRITORY')
+        GROUP BY l.country
+        ORDER BY entities DESC
+    """)
+    
+@st.cache_data(ttl=CACHE_SECONDS)
+def cities_outside_iowa(country=None, limit=300):
+    return run("""
+        SELECT l.city, l.state, l.country, l.region_group,
+               CAST(l.latitude AS DOUBLE PRECISION) AS lat,
+               CAST(l.longitude AS DOUBLE PRECISION) AS lon,
+               COUNT(*) AS entities
+        FROM gold.fact_business_entity AS f
+        JOIN gold.dim_location AS l 
+            ON l.location_key = f.ho_location_key
+        WHERE l.region_group IN ('OTHER US STATE', 'US TERRITORY', 'INTERNATIONAL')
+          AND l.city <> 'UNKNOWN'
+          AND (CAST(:country AS TEXT) IS NULL OR l.country = :country)
+        GROUP BY l.city, l.state, l.country, l.region_group, l.latitude, l.longitude
+        ORDER BY entities DESC
+        LIMIT :limit
+    """, {"country": country, "limit": limit}
+    )
+    
+@st.cache_data(ttl=CACHE_SECONDS)
+def coord_coverage_by_region():
+    return run("""
+        SELECT l.region_group, f.ho_coord_status AS status, COUNT(*) AS entities
+        FROM gold.fact_business_entity AS f
+        JOIN gold.dim_location AS l 
+            ON l.location_key = f.ho_location_key
+        GROUP BY l.region_group, f.ho_coord_status
+        ORDER BY l.region_group, f.ho_coord_status
+    """)
