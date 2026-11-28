@@ -8,3 +8,4 @@ logging
 altair
 psycopg2-binary
 sqlalchemy
+plotly
