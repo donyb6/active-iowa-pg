@@ -53,3 +53,33 @@ def test_top_cities_sorted_and_limited():
 def test_role_whitelist_rejects_unknown_role():
     with pytest.raises(KeyError):
         q.top_cities("x; DROP TABLE gold.fact_business_entity", "IOWA")
+        
+
+def test_app_meta_matches_fact():
+    assert int(q.app_meta().loc[0, "total_entities"]) == scalar(TOTAL)
+    
+    
+def test_country_counts_cover_every_non_us_head_office():
+    expected = scalar("""
+        SELECT COUNT(*) FROM gold.fact_business_entity AS f
+        JOIN gold.dim_location AS l ON l.location_key = f.ho_location_key
+        WHERE l.region_group IN ('INTERNATIONAL', 'US TERRITORY')""")
+    assert int(q.country_counts()["entities"].sum()) == expected
+    
+    
+def test_state_counts_cover_every_other_state_head_office():
+    expected = scalar("""
+        SELECT COUNT(*) FROM gold.fact_business_entity AS f
+        JOIN gold.dim_location AS l ON l.location_key = f.ho_location_key
+        WHERE l.region_group = 'OTHER US STATE' AND l.state ~ '^[A-Z]{2}$'""")
+    assert int(q.state_counts()["entities"].sum()) == expected
+    
+    
+def test_cities_outside_iowa_excludes_iowa():
+    df = q.cities_outside_iowa(limit=50)
+    assert len(df) <= 50
+    assert "IOWA" not in set(df["region_group"])
+    
+
+def test_coord_coverage_adds_up():
+    assert int(q.coord_coverage_by_region()["entities"].sum()) == scalar(TOTAL)
