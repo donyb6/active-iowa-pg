@@ -291,6 +291,18 @@ def country_counts():
     """)
     
 @st.cache_data(ttl=CACHE_SECONDS)
+def state_counts():
+    return run("""
+        SELECT l.state, COUNT(*) AS entities
+        FROM gold.fact_business_entity AS f
+        JOIN gold.dim_location AS l 
+            ON l.location_key = f.ho_location_key
+        WHERE l.region_group = 'OTHER US STATE' AND l.state ~ '^[A-Z]{2}$'
+        GROUP BY l.state
+        ORDER BY entities DESC
+    """)
+    
+@st.cache_data(ttl=CACHE_SECONDS)
 def cities_outside_iowa(country=None, limit=300):
     return run("""
         SELECT l.city, l.state, l.country, l.region_group,
