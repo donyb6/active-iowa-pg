@@ -263,3 +263,16 @@ def cleaning_by_pass():
         GROUP BY pass
         ORDER BY 1, 3 DESC
     """)
+    
+#app shell
+@st.cache_data(ttl=CACHE_SECONDS)
+def app_meta():
+    return run("""
+        SELECT COUNT(*) AS total_entities,
+               MIN(d.calendar_year) AS year_min,
+               MAX(d.calendar_year) AS year_max,
+               (SELECT MAX(loaded_at) FROM silver.iowa_businesses) AS refreshed_at
+        FROM gold.fact_business_entity f
+        JOIN gold.dim_date d ON d.date_key = f.effective_date_key    
+    """)
+    
