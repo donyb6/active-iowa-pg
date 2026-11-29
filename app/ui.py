@@ -60,3 +60,9 @@ def theme_type():
         return "dark" if st.context.theme == "dark" else "light"
     except Exception:
         return "light"
+    
+def palette():
+    return PALETTES[theme_type()]
+
+def category_colors():
+    return {CATEGORY_LABELS[k]: v for k, v in CATEGORY_LABELS.items()}
