@@ -368,22 +368,25 @@ def state_counts(flt: Filters = NO_FILTERS):
     """, p)
     
 @st.cache_data(ttl=CACHE_SECONDS)
-def cities_outside_iowa(country=None, limit=300):
-    return run("""
+def cities_outside_iowa(country=None, limit=300, flt: Filters = NO_FILTERS):
+    where, p = _where(flt)
+    return run(f"""
         SELECT l.city, l.state, l.country, l.region_group,
                CAST(l.latitude AS DOUBLE PRECISION) AS lat,
                CAST(l.longitude AS DOUBLE PRECISION) AS lon,
                COUNT(*) AS entities
         FROM gold.fact_business_entity AS f
+        {_JOINS}
         JOIN gold.dim_location AS l 
             ON l.location_key = f.ho_location_key
         WHERE l.region_group IN ('OTHER US STATE', 'US TERRITORY', 'INTERNATIONAL')
           AND l.city <> 'UNKNOWN'
           AND (CAST(:country AS TEXT) IS NULL OR l.country = :country)
+          AND {where}
         GROUP BY l.city, l.state, l.country, l.region_group, l.latitude, l.longitude
         ORDER BY entities DESC
         LIMIT :limit
-    """, {"country": country, "limit": limit}
+    """, {**p, "country": country, "limit": limit}
     )
     
 @st.cache_data(ttl=CACHE_SECONDS)
