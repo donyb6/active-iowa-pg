@@ -3,6 +3,7 @@ from string import Template, capwords
 
 import pandas as pd
 import streamlit as st
+import re
 
 FONT = "Google Sans Flex, Inter, system-ui, sans-serif"
 MONO = "JetBrains Mono, ui-monospace, Consolas, monospace"
@@ -166,3 +167,44 @@ def style_fig(fig, height=None, is_map=False):
 
 def show(fig, height=None, is_map=False, **kwargs):
     st.plotly_chart(style_fig(fig, height, is_map), width="stretch", theme=None **kwargs)
+    
+
+_ACRONYMS = re.compile(r"\b(Llc|Lc|Llp|Lllp|Pllc|Pc|Lp|Usa)\b")
+
+
+def pretty_name(name):
+    if not isinstance(name, str):
+        return name
+    return _ACRONYMS.sub(lambda m: m.group(1).upper(), capwords(name.lower()))
+
+
+def tags(items):
+    return "".join(f'<span class="ab-tag">{escape(str(t))}</span>' for t in items)
+
+
+def facts(rows):
+    st.markdown(
+        "".join(f'<div class="ab-fact"><span class="ab-muted">{escape(k)}</span>'
+                f'<span>{escape(str(v))}</span></div>' for k, v in rows),
+        unsafe_allow_html=True)
+
+
+def style_geo(fig):
+    p = palette()
+    fig.update_geos(bgcolor="rgba(0,0,0,0)", showland=True, landcolor=p["geo_land"],
+                    showcountries=True, countrycolor=p["border"], showcoastlines=True,
+                    coastlinecolor=p["border"], showsubunits=True, subunitcolor=p["border"],
+                    showlakes=False, showframe=False)
+    return fig
+
+
+def filter_note(flt):
+    parts = []
+    if flt.categories:
+        parts.append(", ".join(pretty_category(c) for c in flt.categories))
+    if flt.domestic_foreign:
+        parts.append(" / ".join(d.title() for d in flt.domestic_foreign))
+    if flt.year_from is not None:
+        parts.append(f"effective {flt.year_from}–{flt.year_to}")
+    if parts:
+        st.caption("Filters on: " + " · ".join(parts))
