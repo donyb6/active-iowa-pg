@@ -84,3 +84,17 @@ def test_cities_outside_iowa_excludes_iowa():
 
 def test_coord_coverage_adds_up():
     assert int(q.coord_coverage_by_region()["entities"].sum()) == scalar(TOTAL)
+    
+
+def test_category_filter_matches_direct_count():
+    llc = scalar("""SELECT COUNT(*) FROM gold.fact_business_entity AS f
+        JOIN gold.dim_corporation_type AS t ON t.corporation_type_key = f.corporation_type_key
+        WHERE t.category = 'LLC'""")
+    assert int(q.kpis(Filters(categories=("LLC",))).loc[0, "total_entities"]) == llc
+    
+def test_year_filter_matches_direct_count():
+    direct = scalar("""SELECT COUNT(*) FROM gold.fact_business_entity AS f
+        JOIN gold.dim_date AS d ON d.date_key = f.effective_date_key
+        WHERE d.calendar_year BETWEEN 2010 AND 2020""")
+    got = q.kpis(Filters(year_from=2010, year_to=2020)).loc[0, "total_entities"]
+    assert int(got) == direct
