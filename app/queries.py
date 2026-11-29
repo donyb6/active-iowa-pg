@@ -399,3 +399,30 @@ def coord_coverage_by_region():
         GROUP BY l.region_group, f.ho_coord_status
         ORDER BY l.region_group, f.ho_coord_status
     """)
+    
+#find an org
+@st.cache_data(ttl=CACHE_SECONDS)
+def search_entities(term, flt: Filters = NO_FILTERS, limit=25):
+    """Name search. The corporation number is deliberately not selected."""
+    where, p = _where(flt)
+    esc = term.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+    return run(f"""
+        SELECT f.legal_name AS name, t.category, t.domestic_foreign,
+               l.city, l.state, l.country, f.ho_zip,
+               d.full_date AS effective_date,
+               f.ho_city_corrected, f.ho_coord_status,
+               CASE WHEN a.entity_count IS NOT NULL THEN f.registered_agent END AS agent_name,
+               a.entity_count AS agent_entities,
+               CAST(f.ho_latitude AS DOUBLE PRECISION) AS lat,
+               CAST(f.ho_longitude AS DOUBLE PRECISION) AS lon
+        FROM gold.fact_business_entity AS f
+        {_JOINS}
+        JOIN gold.dim_location AS l 
+            ON l.location_key = f.ho_location_key
+        LEFT JOIN gold.agg_registered_agents AS a   
+            ON a.registered_agent = f.registered_agent
+        WHERE f.legal_name ILIKE :pat AND {where}
+        ORDER BY (f.legal_name ILIKE :starts) DESC, f.legal_name
+        LIMIT :limit
+    """, {**p, "pat": f"%{esc}%", "starts": f"{esc}%", "limit": limit}
+    )
