@@ -142,3 +142,25 @@ def sidebar_identity(total):
         f'<div style="margin-top:16px"><div class="ab-big">{int(total):,}</div>'
         '<div class="ab-muted">active entities, Iowa Data Hub snapshot</div></div>',
         unsafe_allow_html=True)
+    
+
+#charts
+def style_fig(fig, height=None, is_map=False):
+    p = palette()
+    fig.update_layout(
+        paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
+        font=dict(family=FONT, color=p["text"], size=13),
+        legend=dict(bgcolor="rgba(0,0,0,0)"),
+    )
+    if height:
+        fig.update_layout(height=height)
+    if is_map:
+        fig.update_layout(map_style=p["map_style"], margin=dict(l=0, r=0, t=0, b=0))
+    else:
+        fig.update_layout(margin=dict(l=8, r=8, t=40, b=8), title_font_size=15, title_x=0)
+        fig.update_xaxes(gridcolor=p["grid"], linecolor=p["grid"], zerolinecolor=p["grid"])
+        fig.update_Yaxes(gridcolor=p["grid"], linecolor=p["grid"], zerolinecolor=p["grid"])
+    return fig
+
+def show(fig, height=None, is_map=False, **kwargs):
+    st.plotly_chart(style_fig(fig, height, is_map), width="stretch", theme=None **kwargs)
