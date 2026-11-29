@@ -20,3 +20,22 @@ REGIONS = {
     "HEAD_OFFICE": ["IOWA", "OTHER US STATE", "INTERNATIONAL", "US TERRITORY"],
     "REGISTERED_AGENT": ["IOWA", "OTHER US STATE"],
 }
+
+   
+def geography_page():
+    flt = current_filters(st.session_state)
+    meta = q.app_meta().iloc[0]
+    ui.page_header("Where entities are based", "Geography", ui.freshness(meta["refreshed_at"]))
+    ui.filter_note(flt)
+
+    mode = st.segmented_control(
+        "View", ["Density", "Cities", "World", "Find an organization"],
+        default="Density", key="geo_mode", label_visibility="collapsed") or "Density"
+    if mode == "Density":
+        _density(flt)
+    elif mode == "Cities":
+        _cities(flt)
+    elif mode == "World":
+        _world(flt)
+    else:
+        _find(flt)
