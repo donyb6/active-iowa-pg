@@ -3,7 +3,9 @@ import sys
 
 import pandas as pd
 import streamlit as st
+
 from sqlalchemy import text
+from app.filters import Filters
 
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from config.db import engine
@@ -25,6 +27,26 @@ def run(sql, params=None):
     with engine.connect() as conn:
         return pd.read_sql(text(sql), conn, params=params or {}, coerce_float=True)
 
+NO_FILTERS = Filters()
+
+_JOINS = """
+    JOIN gold.dim_corporation_type AS t ON t.corporation_type_key = f.corporation_type_key
+    JOIN gold.dim_date AS d ON d.date_key = f.effective_date_key
+"""
+
+def _where(flt):
+    """SQL for the sidebar filters (needs aliases t and d). Returns (sql, params)."""
+    clauses, params = [], {}
+    if flt.categories:
+        clauses.append("t.category = ANY(:cats)")
+        params["cats"] = list(flt.categories)
+    if flt.domestic_foreign:
+        clauses.append("t.domestic_foreign = ANY(:dom)")
+        params["dom"] = list(flt.domestic_foreign)
+    if flt.year_from is not None:
+        clauses.append("d.calendar_year BETWEEN :y0 AND :y1")
+        params["y0"], params["y1"] = flt.year_from, flt.year_to
+    return (" AND ".join(clauses) or "TRUE"), params
     
 # caching
 
