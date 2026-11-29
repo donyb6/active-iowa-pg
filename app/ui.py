@@ -12,13 +12,13 @@ PALETTES = {
         "text": "#e9ecf1", "card": "#161a21", "border": "#262c38", "muted": "#9aa3b2",
         "grid": "#262c38", "accent": "#f59e42", "kpi_top": "#5b9bff",
         "map_style": "carto-darkmatter", "ramp": ["#16264a", "#4c8df6", "#e4eeff"],
-        "ok_bg": "#13241c", "ok_border": "#2c4a3a", "ok_text": "#6fe0a8",
+        "ok_bg": "#13241c", "ok_border": "#2c4a3a", "ok_text": "#6fe0a8", "geo_land": "#171c26",
     },
     "light": {
         "text": "#1a1d24", "card": "#ffffff", "border": "#dfe3ea", "muted": "#5b6472",
         "grid": "#e6e9ef", "accent": "#c2570a", "kpi_top": "#2f6fe0",
         "map_style": "carto-positron", "ramp": ["#dbe8ff", "#4c8df6", "#0b2a8a"],
-        "ok_bg": "#e7f6ee", "ok_border": "#b7e1c9", "ok_text": "#14683d",
+        "ok_bg": "#e7f6ee", "ok_border": "#b7e1c9", "ok_text": "#14683d", "geo_land": "#eceff4",
     },
 }
 
