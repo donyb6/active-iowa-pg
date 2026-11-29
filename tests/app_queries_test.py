@@ -1,6 +1,7 @@
 import pytest
 
 from app import queries as q
+from app.filters import Filters
 
 TOTAL = "SELECT COUNT(*) FROM gold.fact_business_entity"
 
@@ -29,7 +30,7 @@ def test_region_split_adds_up(role):
     
 def test_by_year_covers_every_dated_entity():
     dated = scalar("SELECT COUNT(*) FROM gold.fact_business_entity WHERE effective_date_key <> -1")
-    assert int(q.entities_by_year(1000, 3000)["entities"].sum()) == dated
+    assert int(q.entities_by_year()["entities"].sum()) == dated
     
     
 @pytest.mark.parametrize("role,status_col", [("HEAD_OFFICE", "ho_coord_status"), ("REGISTERED_AGENT", "ra_coord_status")])
