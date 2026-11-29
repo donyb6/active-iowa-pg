@@ -121,3 +121,24 @@ def page_header(eyebrow, title, right=""):
         f'<div class="ab-head"><div><div class="ab-eyebrow">{escape(eyebrow)}</div>'
         f'<h1 class="ab-title">{escape(title)}</h1></div><div>{right}</div></div>',
         unsafe_allow_html=True)
+    
+def kpi_row(items):
+    """items: [{'label': ..., 'value': ..., 'hint': optional, 'accent': optional colour}]"""
+    tiles = []
+    for i in items:
+        top = i.get("accent") or palette()["kpi_top"]
+        hint = f'<div class="ab-muted">{escape(i["hint"])}</div>' if i.get("hint") else ""
+        tiles.append(
+            f'<div class="ab-kpi" style="border-top-color:{top}">'
+            f'<span class="ab-eyebrow">{escape(i["label"])}</span>'
+            f'<b>{escape(str(i["value"]))}</b>{hint}</div>')
+    st.markdown(f'<div class="ab-kpis">{"".join(tiles)}</div>', unsafe_allow_html=True)
+    
+def sidebar_identity(total):
+    st.markdown(
+        '<div class="ab-brand"><div class="ab-logo"></div><div>'
+        '<div style="font-weight:600;font-size:15px">Iowa Business Atlas</div>'
+        '<div class="ab-eyebrow">Active entities</div></div></div>'
+        f'<div style="margin-top:16px"><div class="ab-big">{int(total):,}</div>'
+        '<div class="ab-muted">active entities, Iowa Data Hub snapshot</div></div>',
+        unsafe_allow_html=True)
