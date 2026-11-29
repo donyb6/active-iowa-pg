@@ -157,7 +157,7 @@ def style_fig(fig, height=None, is_map=False):
     if is_map:
         fig.update_layout(map_style=p["map_style"], margin=dict(l=0, r=0, t=0, b=0))
     else:
-        fig.update_layout(margin=dict(l=8, r=8, t=40, b=8), title_font_size=15, title_x=0)
+        fig.update_layout(margin=dict(l=8, r=8, t=9, b=8), title_font_size=15, title_x=0)
         fig.update_xaxes(gridcolor=p["grid"], linecolor=p["grid"], zerolinecolor=p["grid"])
         fig.update_Yaxes(gridcolor=p["grid"], linecolor=p["grid"], zerolinecolor=p["grid"])
     return fig
