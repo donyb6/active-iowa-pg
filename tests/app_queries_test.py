@@ -116,3 +116,14 @@ def test_timeline_grid_covers_every_mapped_iowa_entity():
           AND f.ho_latitude BETWEEN 40.3 AND 43.6
           AND f.ho_longitude BETWEEN -96.7 AND -90.0""")
     assert int(q.grid_by_year()["entities"].sum()) == expected
+    
+
+def test_search_hides_corporation_number():
+    df = q.search_entities("llc", Filters(), 5)
+    assert len(df) <= 5
+    assert not any("corp" in c.lower() for c in df.columns)
+
+
+def test_search_treats_underscore_literally():
+    df = q.search_entities("a_c", Filters(), 25)
+    assert all("a_c" in n.lower() for n in df["name"])
