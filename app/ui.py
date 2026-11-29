@@ -82,3 +82,24 @@ def country_name(code):
 
 def pct(part, whole, digits=1):
     return f"{float(part) / float(whole):.{digits}%}"
+
+
+# css
+_CSS = Template("""<style>
+[data-testid="stMainBlockContainer"]{padding-top:1.6rem;max-width:1600px}
+footer{visibility:hidden}
+.ab-eyebrow{font-family:${mono};font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:${muted}}
+.ab-muted{color:${muted};font-size:12px}
+.ab-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:14px}
+.ab-title{font-size:28px;font-weight:600;margin:2px 0 0;padding:0;line-height:1.2}
+.ab-pill{display:inline-flex;gap:6px;align-items:center;border:1px solid ${ok_border};background:${ok_bg};color:${ok_text};border-radius:99px;padding:4px 12px;font-size:12px}
+.ab-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:14px}
+.ab-kpi{background:${card};border:1px solid ${border};border-top:3px solid ${kpi_top};border-radius:10px;padding:12px 14px}
+.ab-kpi b{display:block;font-size:26px;font-weight:600;margin-top:4px}
+.ab-brand{display:flex;gap:10px;align-items:center}
+.ab-logo{width:36px;height:36px;border-radius:10px;background:${accent}}
+.ab-big{font-size:34px;font-weight:600;line-height:1.1}
+</style>""")
+
+def inject_css():
+    st.markdown(_CSS.safe_substitute(mono=MONO, **palette()), unsafe_allow_html=True)
