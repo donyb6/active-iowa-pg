@@ -182,6 +182,29 @@ def density_grid(role="HEAD_OFFICE", south=40.3, north=43.6, west=-96.7, east=-9
     """, {**p, "prec": precision, "south": south, "north": north,
           "west": west, "east": east}
     )
+
+@st.cache_data(ttl=CACHE_SECONDS)
+def grid_by_year(flt: Filters = NO_FILTERS, start_year=1990, south=40.3, north=43.6,
+                 west=-96.7, east=-90.0, precision=1):
+    """Head offices per grid cell per effective year. Years before start_year fall into it."""
+    where, p = _where(flt)
+    return run(f"""
+        SELECT GREATEST(d.calendar_year, :start_year) AS year,
+               CAST(ROUND(f.ho_latitude, :prec) AS DOUBLE PRECISION) AS lat,
+               CAST(ROUND(f.ho_longitude, :prec) AS DOUBLE PRECISION) AS lon,
+               COUNT(*) AS entities
+        FROM gold.fact_business_entity f
+        {_JOINS}
+        WHERE f.ho_coord_status = 'OK'
+          AND d.calendar_year IS NOT NULL
+          AND f.ho_latitude BETWEEN :south AND :north
+          AND f.ho_longitude BETWEEN :west AND :east
+          AND {where}
+        GROUP BY 1, 2, 3
+        ORDER BY 1, 2, 3
+    """, {**p, "start_year": start_year, "prec": precision, "south": south,
+          "north": north, "west": west, "east": east}
+    )
     
 @st.cache_data(ttl=CACHE_SECONDS)
 def city_options(role="HEAD_OFFICE"):
