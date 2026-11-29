@@ -92,9 +92,27 @@ def test_category_filter_matches_direct_count():
         WHERE t.category = 'LLC'""")
     assert int(q.kpis(Filters(categories=("LLC",))).loc[0, "total_entities"]) == llc
     
+    
 def test_year_filter_matches_direct_count():
     direct = scalar("""SELECT COUNT(*) FROM gold.fact_business_entity AS f
         JOIN gold.dim_date AS d ON d.date_key = f.effective_date_key
         WHERE d.calendar_year BETWEEN 2010 AND 2020""")
     got = q.kpis(Filters(year_from=2010, year_to=2020)).loc[0, "total_entities"]
     assert int(got) == direct
+
+
+def test_density_respects_filters():
+    ok = scalar("""SELECT COUNT(*) FROM gold.fact_business_entity AS f
+        JOIN gold.dim_corporation_type AS t ON t.corporation_type_key = f.corporation_type_key
+        WHERE f.ho_coord_status = 'OK' AND t.category = 'LLC'""")
+    grid = q.density_grid("HEAD_OFFICE", -90, 90, -180, 180, 2, Filters(categories=("LLC",)))
+    assert int(grid["entity_count"].sum()) == ok
+    
+    
+def test_timeline_grid_covers_every_mapped_iowa_entity():
+    expected = scalar("""SELECT COUNT(*) FROM gold.fact_business_entity f
+        JOIN gold.dim_date d ON d.date_key = f.effective_date_key
+        WHERE f.ho_coord_status = 'OK' AND d.calendar_year IS NOT NULL
+          AND f.ho_latitude BETWEEN 40.3 AND 43.6
+          AND f.ho_longitude BETWEEN -96.7 AND -90.0""")
+    assert int(q.grid_by_year()["entities"].sum()) == expected
