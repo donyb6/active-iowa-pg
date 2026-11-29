@@ -21,3 +21,9 @@ PALETTES = {
         "ok_bg": "#e7f6ee", "ok_border": "#b7e1c9", "ok_text": "#14683d",
     },
 }
+
+CATEGORY_LABELS = {
+    "LLC": "LLC", "CORPORATION": "Corporation", "NON-PROFIT": "Non-profit",
+    "PARTNERSHIP": "Partnership", "COOPERATIVE": "Cooperative",
+    "FINANCIAL & INSURANCE": "Financial & insurance", "OTHER": "Other", "UNKNOWN": "Unknown",
+}
