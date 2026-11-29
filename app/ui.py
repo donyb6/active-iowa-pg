@@ -103,3 +103,21 @@ footer{visibility:hidden}
 
 def inject_css():
     st.markdown(_CSS.safe_substitute(mono=MONO, **palette()), unsafe_allow_html=True)
+
+
+#components
+def pill(text, tone="ok"):
+    return f'<span class="ab-pill">● {escape(text)}</span>'
+
+def freshness(ts):
+    day = pd.Timestamp(ts).strftime("%d %b %Y")
+    return f'<span class="ab-muted">Refreshed {day}</span>'
+
+def section_label(text):
+    st.markdown(f'<div class="ab-eyebrow">{escape(text)}</div>', unsafe_allow_html=True)
+    
+def page_header(eyebrow, title, right=""):
+    st.markdown(
+        f'<div class="ab-head"><div><div class="ab-eyebrow">{escape(eyebrow)}</div>'
+        f'<h1 class="ab-title">{escape(title)}</h1></div><div>{right}</div></div>',
+        unsafe_allow_html=True)
