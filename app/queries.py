@@ -160,18 +160,27 @@ def top_cities(role="HEAD_OFFICE", region_group="IOWA", limit=20, flt: Filters =
     """, {**p, "region_group": region_group, "limit": limit}
     )
     
+
+#maps    
 @st.cache_data(ttl=CACHE_SECONDS)
-def density_grid(role="HEAD_OFFICE", south=40.3, north=43.6, west=-96.7, east=-90.0):
-    _role(role)
-    return run("""
-        SELECT CAST(lat AS DOUBLE PRECISION) AS lat,
-               CAST(lon AS DOUBLE PRECISION) AS lon,
-               entity_count
-        FROM gold.agg_map_grid
-        WHERE role = :role
-          AND lat BETWEEN :south AND :north
-          AND lon BETWEEN :west AND :east
-    """, {"role": role, "south": south, "north": north, "west": west, "east": east}
+def density_grid(role="HEAD_OFFICE", south=40.3, north=43.6, west=-96.7, east=-90.0,
+                 precision=2, flt: Filters = NO_FILTERS):
+    """Live grid: precision 2 is about 1 km cells, precision 1 about 11 km."""
+    c = _role(role)
+    where, p = _where(flt)
+    return run(f"""
+        SELECT CAST(ROUND(f.{c['lat']}, :prec) AS DOUBLE PRECISION) AS lat,
+               CAST(ROUND(f.{c['lon']}, :prec) AS DOUBLE PRECISION) AS lon,
+               COUNT(*) AS entity_count
+        FROM gold.fact_business_entity AS f
+        {_JOINS}
+        WHERE f.{c['status']} = 'OK'
+          AND f.{c['lat']} BETWEEN :south AND :north
+          AND f.{c['lon']} BETWEEN :west AND :east
+          AND {where}
+        GROUP BY 1, 2
+    """, {**p, "prec": precision, "south": south, "north": north,
+          "west": west, "east": east}
     )
     
 @st.cache_data(ttl=CACHE_SECONDS)
