@@ -73,17 +73,17 @@ def kpis(flt: Filters = NO_FILTERS):
     """, p)
     
 @st.cache_data(ttl=CACHE_SECONDS)
-def category_share():
-    return run("""
-        SELECT t.category,
-            COUNT(*) AS entities,
-            ROUND(100.0 * COUNT(*) / SUM(COUNT(*)) OVER (), 1) AS pct
+def category_share(flt: Filters = NO_FILTERS):
+    where, p = _where(flt)
+    return run(f"""
+        SELECT t.category, COUNT(*) AS entities,
+               ROUND(100.0 * COUNT(*) / SUM(COUNT(*)) OVER (), 1) AS pct
         FROM gold.fact_business_entity AS f
-        JOIN gold.dim_corporation_type AS t 
-            ON t.corporation_type_key = f.corporation_type_key
+        {_JOINS}
+        WHERE {where}
         GROUP BY t.category
         ORDER BY entities DESC
-     """)
+    """, p)
     
 @st.cache_data(ttl=CACHE_SECONDS)
 def entities_by_year(year_from=1900, year_to=2100):
