@@ -52,3 +52,11 @@ COUNTRY_NAMES = {
     "FLK": "Falkland Islands", "GUM": "Guam", "ISR": "Israel", "ITA": "Italy",
     "KNA": "Saint Kitts and Nevis",
 }
+
+
+# themes
+def theme_type():
+    try:
+        return "dark" if st.context.theme == "dark" else "light"
+    except Exception:
+        return "light"
