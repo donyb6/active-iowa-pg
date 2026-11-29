@@ -27,3 +27,9 @@ CATEGORY_LABELS = {
     "PARTNERSHIP": "Partnership", "COOPERATIVE": "Cooperative",
     "FINANCIAL & INSURANCE": "Financial & insurance", "OTHER": "Other", "UNKNOWN": "Unknown",
 }
+
+CATEGORY_COLORS = {
+    "LLC": "#4c8df6", "CORPORATION": "#8b5cf6", "NON-PROFIT": "#22c55e",
+    "PARTNERSHIP": "#eab308", "COOPERATIVE": "#ec4899",
+    "FINANCIAL & INSURANCE": "#06b6d4", "OTHER": "#8b93a1", "UNKNOWN": "#6b7280",
+}
