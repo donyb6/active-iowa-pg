@@ -85,6 +85,8 @@ def category_share(flt: Filters = NO_FILTERS):
         ORDER BY entities DESC
     """, p)
     
+        
+#over time
 @st.cache_data(ttl=CACHE_SECONDS)
 def entities_by_year(flt: Filters = NO_FILTERS):
     where, p = _where(flt)
@@ -122,18 +124,21 @@ def types_breakdown():
         ORDER BY entities DESC
     """)
 
-# mapping cache
+
+#geography
 @st.cache_data(ttl=CACHE_SECONDS)
-def region_split(role="HEAD_OFFICE"):
+def region_split(role="HEAD_OFFICE", flt: Filters = NO_FILTERS):
     c = _role(role)
+    where, p = _where(flt)
     return run(f"""
         SELECT l.region_group, COUNT(*) AS entities
         FROM gold.fact_business_entity AS f
-        JOIN gold.dim_location AS l 
-            ON l.location_key = f.{c['loc']}
+        {_JOINS}
+        JOIN gold.dim_location l ON l.location_key = f.{c['loc']}
+        WHERE {where}
         GROUP BY l.region_group
         ORDER BY entities DESC
-    """)
+    """, p)
 
 @st.cache_data(ttl=CACHE_SECONDS)
 def top_cities(role="HEAD_OFFICE", region_group="IOWA", limit=20):
