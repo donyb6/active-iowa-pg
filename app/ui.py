@@ -38,3 +38,17 @@ REGION_LABELS = {
     "IOWA": "Iowa", "OTHER US STATE": "Other US state", "US TERRITORY": "US territory",
     "INTERNATIONAL": "International", "UNKNOWN": "Unknown",
 }
+
+COUNTRY_NAMES = {
+    "CAN": "Canada", "GBR": "United Kingdom", "IND": "India", "PRI": "Puerto Rico",
+    "MLT": "Malta", "PHL": "Philippines", "DEU": "Germany", "CHN": "China",
+    "VNM": "Vietnam", "AUS": "Australia", "FRA": "France", "IRL": "Ireland",
+    "LUX": "Luxembourg", "NLD": "Netherlands", "MEX": "Mexico", "FIN": "Finland",
+    "NIU": "Niue", "NOR": "Norway", "PAK": "Pakistan", "POL": "Poland",
+    "ARE": "United Arab Emirates", "SWE": "Sweden", "UGA": "Uganda", "URY": "Uruguay",
+    "VIR": "US Virgin Islands", "SRB": "Serbia", "AUT": "Austria", "BEL": "Belgium",
+    "BIH": "Bosnia and Herzegovina", "BLZ": "Belize", "BRA": "Brazil", "CHE": "Switzerland",
+    "COD": "DR Congo", "CYP": "Cyprus", "CZE": "Czechia", "DNK": "Denmark",
+    "FLK": "Falkland Islands", "GUM": "Guam", "ISR": "Israel", "ITA": "Italy",
+    "KNA": "Saint Kitts and Nevis",
+}
