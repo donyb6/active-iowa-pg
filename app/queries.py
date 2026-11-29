@@ -141,22 +141,23 @@ def region_split(role="HEAD_OFFICE", flt: Filters = NO_FILTERS):
     """, p)
 
 @st.cache_data(ttl=CACHE_SECONDS)
-def top_cities(role="HEAD_OFFICE", region_group="IOWA", limit=20):
+def top_cities(role="HEAD_OFFICE", region_group="IOWA", limit=20, flt: Filters = NO_FILTERS):
     c = _role(role)
+    where, p = _where(flt)
     return run(f"""
         SELECT l.city, l.state, l.country,
                CAST(l.latitude AS DOUBLE PRECISION) AS lat,
                CAST(l.longitude AS DOUBLE PRECISION) AS lon,
                COUNT(*) AS entities
         FROM gold.fact_business_entity AS f
+        {_JOINS}
         JOIN gold.dim_location AS l 
             ON l.location_key = f.{c['loc']}
-        WHERE l.region_group = :region_group
-          AND l.city <> 'UNKNOWN'
+        WHERE l.region_group = :region_group AND l.city <> 'UNKNOWN' AND {where}
         GROUP BY l.city, l.state, l.country, l.latitude, l.longitude
         ORDER BY entities DESC
         LIMIT :limit
-    """, {"region_group": region_group, "limit": limit}
+    """, {**p, "region_group": region_group, "limit": limit}
     )
     
 @st.cache_data(ttl=CACHE_SECONDS)
