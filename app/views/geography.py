@@ -71,3 +71,90 @@ def _density(flt):
                f"at the 99th percentile so big cities don't wash out the rest.")
     
 
+#cities
+def _cities(flt):
+    c1, c2, c3 = st.columns(3)
+    role = ROLE[c1.radio("Location", list(ROLE), horizontal=True, key="cities_role")]
+    region = c2.selectbox("Region", REGIONS[role], format_func=REGION_LABELS.get)
+    n = c3.slider("Cities to show", 10, 200, 50, step=10)
+    df = q.top_cities(role, region, n, flt).copy()
+    if df.empty:
+        st.info("Nothing to show for this selection.")
+        return
+    df["City"] = df["city"].map(pretty_city)
+    df["State"] = df["state"]
+    df["Country"] = df["country"].map(country_name)
+    mapped = df.dropna(subset=["lat", "lon"])
+    center, zoom = VIEWS[region]
+    if not mapped.empty:
+        fig = px.scatter_map(
+            mapped, lat="lat", lon="lon", size="entities", color="entities",
+            hover_name="City", hover_data={"State": True, "Country": True, "entities": ":,",
+                                           "lat": False, "lon": False},
+            size_max=45, center=center, zoom=zoom, height=620,
+            color_continuous_scale=ui.palette()["ramp"])
+        ui.show(fig, is_map=True)
+    if len(mapped) < len(df):
+        st.caption(f"{len(df) - len(mapped)} of these cities have no coordinates and are "
+                   f"not on the map.")
+    st.dataframe(df[["City", "State", "Country", "entities"]].rename(
+        columns={"entities": "Entities"}), hide_index=True, width="stretch")
+    
+
+# world
+def _world(flt):
+    st.caption("Head offices only: registered-agent records have no country.")
+    view = st.radio("Map", ["Countries", "US states", "Cities outside Iowa"], horizontal=True)
+    if view == "Countries":
+        df = q.country_counts(flt).copy()
+        if df.empty:
+            st.info("Nothing to show for this selection.")
+            return
+        df["Name"] = df["country"].map(country_name)
+        fig = px.choropleth(df, locations="country", color="entities", hover_name="Name",
+                            hover_data={"country": False, "entities": ":,"},
+                            color_continuous_scale=ui.palette()["ramp"],
+                            projection="natural earth")
+        ui.show(ui.style_geo(fig), height=560)
+        st.caption("Countries other than the US, plus US territories. Entities in Iowa "
+                   "and other US states are on the next map.")
+    elif view == "US states":
+        df = q.state_counts(flt)
+        if df.empty:
+            st.info("Nothing to show for this selection.")
+            return
+        fig = px.choropleth(df, locations="state", locationmode="USA-states", scope="usa",
+                            color="entities", hover_data={"entities": ":,"},
+                            color_continuous_scale=ui.palette()["ramp"])
+        ui.show(ui.style_geo(fig), height=560)
+        st.caption("US states other than Iowa. Iowa is left off so the other states are "
+                   "visible.")
+    else:
+        countries = q.country_counts(flt)["country"].tolist()
+        pick = st.selectbox(
+            "Place", ["All", "USA"] + countries,
+            format_func=lambda c: {"All": "Everywhere outside Iowa",
+                                   "USA": "Other US states"}.get(c, country_name(c)))
+        df = q.cities_outside_iowa(None if pick == "All" else pick, 300, flt).copy()
+        mapped = df.dropna(subset=["lat", "lon"])
+        if mapped.empty:
+            st.info("No cities with coordinates for this selection.")
+            return
+        mapped["City"] = mapped["city"].map(pretty_city)
+        mapped["State"] = mapped["state"]
+        mapped["Country"] = mapped["country"].map(country_name)
+        if pick == "All":
+            center, zoom = {"lat": 30.0, "lon": -30.0}, 1.2
+        else:
+            center = {"lat": float(mapped["lat"].median()), "lon": float(mapped["lon"].median())}
+            zoom = 3
+        fig = px.scatter_map(
+            mapped, lat="lat", lon="lon", size="entities", color="entities",
+            hover_name="City", hover_data={"State": True, "Country": True, "entities": ":,",
+                                           "lat": False, "lon": False},
+            size_max=40, center=center, zoom=zoom, height=620,
+            color_continuous_scale=ui.palette()["ramp"])
+        ui.show(fig, is_map=True)
+        st.caption(f"{len(mapped)} of the top {len(df)} cities have coordinates.")
+        
+
