@@ -337,18 +337,21 @@ def app_meta():
             ON d.date_key = f.effective_date_key    
     """)
     
+    
 # outside iowa
 @st.cache_data(ttl=CACHE_SECONDS)
-def country_counts():
-    return run("""
+def country_counts(flt: Filters = NO_FILTERS):
+    where, p = _where(flt)
+    return run(f"""
         SELECT l.country, COUNT(*) AS entities
         FROM gold.fact_business_entity AS f
+        {_JOINS}
         JOIN gold.dim_location AS l 
             ON l.location_key = f.ho_location_key
-        WHERE l.region_group IN ('INTERNATIONAL', 'US TERRITORY')
+        WHERE l.region_group IN ('INTERNATIONAL', 'US TERRITORY') AND {where}
         GROUP BY l.country
         ORDER BY entities DESC
-    """)
+    """, p)
     
 @st.cache_data(ttl=CACHE_SECONDS)
 def state_counts():
