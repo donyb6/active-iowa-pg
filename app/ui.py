@@ -66,3 +66,19 @@ def palette():
 
 def category_colors():
     return {CATEGORY_LABELS[k]: v for k, v in CATEGORY_LABELS.items()}
+
+
+# text helpers
+def pretty_city(name):
+    return capwords(name) if isinstance(name, str) else name
+
+def pretty_category(name):
+    return CATEGORY_LABELS.get(name, capwords(str(name)))
+
+
+def country_name(code):
+    return COUNTRY_NAMES.get(code, code)
+
+
+def pct(part, whole, digits=1):
+    return f"{float(part) / float(whole):.{digits}%}"
