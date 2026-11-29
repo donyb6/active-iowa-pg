@@ -48,11 +48,15 @@ def _where(flt):
         params["y0"], params["y1"] = flt.year_from, flt.year_to
     return (" AND ".join(clauses) or "TRUE"), params
     
+    
+    
 # caching
 
+#overview
 @st.cache_data(ttl=CACHE_SECONDS)
-def kpis():
-    return run("""
+def kpis(flt: Filters = NO_FILTERS):
+    where, p = _where(flt)
+    return run(f"""
         SELECT COUNT(*) AS total_entities,
                COUNT(*) FILTER (WHERE t.category = 'LLC') AS llcs,
                COUNT(*) FILTER (WHERE l.region_group = 'IOWA') AS iowa_head_offices,
@@ -60,14 +64,13 @@ def kpis():
                COUNT(*) FILTER (WHERE d.full_date > CURRENT_DATE - 365
                                   AND d.full_date <= CURRENT_DATE) AS new_last_12_months,
                COUNT(DISTINCT l.city) FILTER (WHERE l.region_group = 'IOWA'
-                                                AND l.city <> 'UNKNOWN') AS iowa_cities
+                                                AND l.city <> 'UNKNOWN') AS iowa_cities,
+               COUNT(DISTINCT f.registered_agent) AS agents
         FROM gold.fact_business_entity AS f
-        JOIN gold.dim_corporation_type AS t 
-            ON t.corporation_type_key = f.corporation_type_key
-        JOIN gold.dim_location AS l 
-            ON l.location_key = f.ho_location_key
-        JOIN gold.dim_date d ON d.date_key = f.effective_date_key
-    """)
+        {_JOINS}
+        JOIN gold.dim_location l ON l.location_key = f.ho_location_key
+        WHERE {where}
+    """, p)
     
 @st.cache_data(ttl=CACHE_SECONDS)
 def category_share():
