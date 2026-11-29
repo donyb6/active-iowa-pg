@@ -99,6 +99,8 @@ footer{visibility:hidden}
 .ab-brand{display:flex;gap:10px;align-items:center}
 .ab-logo{width:36px;height:36px;border-radius:10px;background:${accent}}
 .ab-big{font-size:34px;font-weight:600;line-height:1.1}
+.ab-tag{display:inline-block;border-radius:99px;padding:3px 10px;font-size:12px;border:1px solid ${border};margin:4px 6px 0 0}
+.ab-fact{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid ${border};font-size:14px}
 </style>""")
 
 def inject_css():
