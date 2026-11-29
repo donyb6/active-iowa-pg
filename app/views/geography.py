@@ -158,3 +158,87 @@ def _world(flt):
         st.caption(f"{len(mapped)} of the top {len(df)} cities have coordinates.")
         
 
+# find an organisation
+def _place(r):
+    parts = [pretty_city(r["city"])] if r["city"] != "UNKNOWN" else []
+    if r["state"] != "UNKNOWN":
+        parts.append(r["state"])
+    if r["country"] not in ("USA", "UNKNOWN"):
+        parts.append(country_name(r["country"]))
+    text = ", ".join(parts) or "Location unknown"
+    return f"{text} {r['ho_zip']}" if pd.notna(r["ho_zip"]) and parts else text
+
+
+def _find(flt):
+    term = st.text_input("Search by organization name", key="geo_search",
+                         placeholder="Type at least three letters").strip()
+    if len(term) < 3:
+        st.info("Type at least three letters to search.")
+        return
+    res = q.search_entities(term, flt).reset_index(drop=True)
+    if res.empty:
+        st.warning("No organizations match that search with the current filters.")
+        return
+    labels = [f"{ui.pretty_name(r['name'])} · {pretty_city(r['city'])}"
+              for _, r in res.iterrows()]
+
+    left, mid, right = st.columns([1.1, 2, 1.1], gap="medium")
+    with left:
+        st.caption(f"{len(res)} shown" + (" (refine the search to narrow it)"
+                                          if len(res) == 25 else ""))
+        with st.container(height=560, border=True):
+            i = st.radio("Matches", range(len(res)), format_func=lambda j: labels[j],
+                         label_visibility="collapsed")
+    sel = res.iloc[i]
+
+    with mid:
+        mapped = res.dropna(subset=["lat", "lon"]).copy()
+        if mapped.empty:
+            st.info("None of these organizations has usable coordinates.")
+        else:
+            mapped["Name"] = mapped["name"].map(ui.pretty_name)
+            mapped["Category"] = mapped["category"].map(pretty_category)
+            mapped["City"] = mapped["city"].map(pretty_city)
+            if pd.notna(sel["lat"]):
+                center, zoom = {"lat": float(sel["lat"]), "lon": float(sel["lon"])}, 9
+            else:
+                center = {"lat": float(mapped["lat"].median()),
+                          "lon": float(mapped["lon"].median())}
+                zoom = 6
+            fig = px.scatter_map(
+                mapped, lat="lat", lon="lon", color="Category",
+                color_discrete_map=ui.category_colors(), hover_name="Name",
+                hover_data={"Category": True, "City": True, "lat": False, "lon": False},
+                center=center, zoom=zoom, height=560)
+            if pd.notna(sel["lat"]):
+                fig.add_trace(go.Scattermap(
+                    lat=[sel["lat"]], lon=[sel["lon"]], mode="markers",
+                    marker=dict(size=18, color=ui.palette()["accent"]),
+                    hoverinfo="skip", showlegend=False))
+            ui.show(fig, is_map=True)
+
+    with right, st.container(border=True):
+        ui.section_label("Selected organization")
+        st.subheader(ui.pretty_name(sel["name"]))
+        tag_list = [pretty_category(sel["category"])]
+        if sel["domestic_foreign"] in ("DOMESTIC", "FOREIGN"):
+            tag_list.append(sel["domestic_foreign"].title())
+        st.markdown(ui.tags(tag_list), unsafe_allow_html=True)
+        eff = sel["effective_date"]
+        agent = sel["agent_name"] if pd.notna(sel["agent_name"]) else "Individual or small agent"
+        served = (f"{int(sel['agent_entities']):,} entities" if pd.notna(sel["agent_entities"])
+                  else "Fewer than 10 entities")
+        ui.facts([
+            ("Effective", pd.Timestamp(eff).strftime("%d %b %Y") if pd.notna(eff) else "Unknown"),
+            ("Head office", _place(sel)),
+            ("Registered agent", agent),
+            ("Agent serves", served),
+        ])
+        notes = []
+        if sel["ho_city_corrected"]:
+            notes.append("City standardized")
+        notes.append("On the map" if pd.notna(sel["lat"]) else "No usable coordinates")
+        section = st.container()
+        with section:
+            ui.section_label("Data notes")
+            st.markdown(ui.tags(notes), unsafe_allow_html=True)                                   
