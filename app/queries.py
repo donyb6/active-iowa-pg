@@ -86,19 +86,16 @@ def category_share(flt: Filters = NO_FILTERS):
     """, p)
     
 @st.cache_data(ttl=CACHE_SECONDS)
-def entities_by_year(year_from=1900, year_to=2100):
-    return run("""
+def entities_by_year(flt: Filters = NO_FILTERS):
+    where, p = _where(flt)
+    return run(f"""
         SELECT d.calendar_year AS year, t.category, COUNT(*) AS entities
         FROM gold.fact_business_entity AS f
-        JOIN gold.dim_date d 
-            ON d.date_key = f.effective_date_key
-        JOIN gold.dim_corporation_type AS t 
-            ON t.corporation_type_key = f.corporation_type_key
-        WHERE d.calendar_year BETWEEN :year_from AND :year_to
+        {_JOINS}
+        WHERE d.calendar_year IS NOT NULL AND {where}
         GROUP BY d.calendar_year, t.category
         ORDER BY d.calendar_year, t.category
-    """, {"year_from": year_from, "year_to": year_to}
-    )
+    """, p)
 
 @st.cache_data(ttl=CACHE_SECONDS)
 def entities_by_month(year_from=2000):
