@@ -33,3 +33,8 @@ CATEGORY_COLORS = {
     "PARTNERSHIP": "#eab308", "COOPERATIVE": "#ec4899",
     "FINANCIAL & INSURANCE": "#06b6d4", "OTHER": "#8b93a1", "UNKNOWN": "#6b7280",
 }
+
+REGION_LABELS = {
+    "IOWA": "Iowa", "OTHER US STATE": "Other US state", "US TERRITORY": "US territory",
+    "INTERNATIONAL": "International", "UNKNOWN": "Unknown",
+}
