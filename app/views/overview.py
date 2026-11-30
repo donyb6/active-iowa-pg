@@ -34,7 +34,7 @@ def _timeline_map(flt):
         color_continuous_scale=ui.palette()["ramp"], height=560)
     fig.update_layout(coloraxis_colorbar_title="Entities per cell")
     if fig.frames:  # open on the latest year
-        fig.data = fig.frames[-1].data
+        fig.data[0].update(fig.frames[-1].data[0].to_plotly_json())
         fig.layout.sliders[0].active = len(fig.frames) - 1
         fig.layout.sliders[0].currentvalue.prefix = "Effective through "
     ui.show(fig, is_map=True)
