@@ -1,8 +1,11 @@
 import importlib
 import inspect
-from pathlib import Path
-
+import pandas as pd
 import pytest
+
+from app.filters import Filters
+from app.views import overview
+from pathlib import Path
 from streamlit.testing.v1 import AppTest
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -36,6 +39,34 @@ def test_palettes_have_matching_keys():
     from app import ui
     assert set(ui.PALETTES["dark"]) == set(ui.PALETTES["light"])
     assert "geo_land" in ui.PALETTES["light"]
+
+
+def test_category_share_kpi_uses_selected_category_and_unfiltered_denominator(monkeypatch):
+    requested_filters = []
+
+    def fake_kpis(flt):
+        requested_filters.append(flt)
+        return pd.DataFrame([{"total_entities": 2000}])
+
+    monkeypatch.setattr(overview.q, "kpis", fake_kpis)
+    flt = Filters(categories=("CORPORATION",), domestic_foreign=("DOMESTIC",),
+                  year_from=2020, year_to=2024)
+
+    assert overview._category_share_kpi(flt, 420) == {
+        "label": "Corporation share",
+        "value": "21.0%",
+    }
+    assert requested_filters == [
+        Filters(categories=(), domestic_foreign=("DOMESTIC",), year_from=2020, year_to=2024)
+    ]
+
+
+def test_category_share_kpi_is_hidden_without_single_category():
+    from app.filters import Filters
+    from app.views import overview
+
+    assert overview._category_share_kpi(Filters(), 420) is None
+    assert overview._category_share_kpi(Filters(categories=("LLC", "CORPORATION")), 420) is None
 
 
 def test_no_query_touches_the_corporation_number():
