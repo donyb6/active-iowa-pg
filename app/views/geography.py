@@ -48,27 +48,21 @@ def _density(flt):
     role = ROLE[role_label]
     extent = c2.radio("Extent", ["Iowa", "Everywhere"], horizontal=True)
     if extent == "Iowa":
-        df = q.density_grid(role, flt=flt)
-        center, zoom = IOWA_CENTER, 6
+        df, center, zoom = q.density_grid(role, flt=flt), IOWA_CENTER, 6
     else:
         df = q.density_grid(role, -90, 90, -180, 180, precision=1, flt=flt)
         center, zoom = {"lat": 39.0, "lon": -98.0}, 2.6
     if df.empty:
         st.info("Nothing to show for this selection.")
         return
-    cap = max(float(df["entity_count"].quantile(0.99)), 1.0)
-    fig = px.density_map(df, lat="lat", lon="lon", z="entity_count", radius=8,
-                         center=center, zoom=zoom, range_color=(0, cap),
-                         color_continuous_scale=ui.palette()["ramp"], height=650)
-    fig.update_layout(coloraxis_colorbar_title="Entities per cell")
-    ui.show(fig, is_map=True)
+    ui.show(ui.density_map(df, "entity_count", center, zoom, 650, radius=8), is_map=True)
     cs = q.coord_status()
     cs = cs[cs["role"] == role_label]
     ok = int(cs.loc[cs["status"] == "OK", "entities"].sum())
     st.caption(f"{ok:,} of {int(cs['entities'].sum()):,} {role_label.lower()}s have usable "
                f"coordinates (all entities, before filters). Cells are about "
-               f"{'1' if extent == 'Iowa' else '11'} km across, and the colour scale stops "
-               f"at the 99th percentile so big cities don't wash out the rest.")
+               f"{'1' if extent == 'Iowa' else '11'} km across. The colour scale is "
+               f"logarithmic, so small towns stay visible next to Des Moines.")
     
 
 #cities
