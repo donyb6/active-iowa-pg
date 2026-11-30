@@ -1,3 +1,5 @@
+from dataclasses import replace
+
 import plotly.express as px
 import streamlit as st
 
@@ -18,6 +20,18 @@ def _cumulative(df):
     pv = pv.reindex(columns=years, fill_value=0).cumsum(axis=1)
     out = pv.reset_index().melt(id_vars=["lat", "lon"], var_name="year", value_name="entities")
     return out[out["entities"] > 0]
+
+
+def _category_share_kpi(flt, total):
+    if len(flt.categories) != 1:
+        return None
+
+    denominator_filter = replace(flt, categories=())
+    denominator = int(q.kpis(denominator_filter).iloc[0]["total_entities"])
+    return {
+        "label": f"{pretty_category(flt.categories[0])} share",
+        "value": pct(total, denominator),
+    }
 
 
 def _timeline_map(flt):
@@ -54,15 +68,20 @@ def overview_page():
         return
     known, iowa = int(k["known_head_offices"]), int(k["iowa_head_offices"])
     all_total = int(meta["total_entities"])
-    ui.kpi_row([
+    kpis = [
         {"label": "Active entities", "value": f"{total:,}", "accent": ui.palette()["accent"],
          "hint": f"of {all_total:,}" if total != all_total else ""},
-        {"label": "LLC share", "value": pct(k["llcs"], total)},
+    ]
+    category_share = _category_share_kpi(flt, total)
+    if category_share:
+        kpis.append(category_share)
+    kpis.extend([
         {"label": "Head office in Iowa", "value": pct(iowa, known) if known else "n/a"},
         {"label": "Effective, last 12 months", "value": f"{int(k['new_last_12_months']):,}"},
         {"label": "Iowa cities", "value": f"{int(k['iowa_cities']):,}"},
         {"label": "Registered agents", "value": f"{int(k['agents']):,}"},
     ])
+    ui.kpi_row(kpis)
     
     by_year = q.entities_by_year(flt).copy()
     by_year["category_label"] = by_year["category"].map(pretty_category)
