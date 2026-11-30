@@ -23,3 +23,21 @@ current = st.navigation(pages, position="hidden")
 
 meta = q.app_meta().iloc[0]
 year_min, year_max = int(meta["year_min"]), int(meta["year_max"])
+
+with st.sidebar:
+    ui.sidebar_identity(meta["total_entities"])
+    for page in pages:
+        st.page_link(page)
+    st.divider()
+    ui.section_label("Filters")
+    st.multiselect("Category", q.category_share()["category"].tolist(),
+                   format_func=ui.pretty_category, key="f_categories",
+                   placeholder="All categories")
+    st.pills("Domestic or foreign", ["DOMESTIC", "FOREIGN", "N/A"], selection_mode="multi",
+             format_func=str.title, key="f_dom")
+    st.session_state["_year_bounds"] = (year_min, year_max)
+    st.slider("Effective years", year_min, year_max, (year_min, year_max), key="f_years")
+    st.caption("Only entities that are active today are included, so earlier years are "
+               "undercounted.")
+
+current.run()
