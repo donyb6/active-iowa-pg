@@ -1,6 +1,7 @@
 from dataclasses import replace
 
 import plotly.express as px
+import plotly.graph_objects as go
 import streamlit as st
 
 from app import queries as q
@@ -37,22 +38,18 @@ def _category_share_kpi(flt, total):
 def _timeline_map(flt):
     df = q.grid_by_year(flt)
     if df.empty:
-        st.info("No mapped entities for this selection")
+        st.info("No mapped entities for this selection.")
         return
     frames = _cumulative(df)
-    last = frames[frames["year"] == frames["year"].max()]
-    cap = max(float(last["entities"].quantile(0.99)), 1.0)
-    fig = px.density_map(
-        frames, lat="lat", lon="lon", z="entities", animation_frame="year", radius=12,
-        center=IOWA_CENTER, zoom=6, range_color=(0, cap),
-        color_continuous_scale=ui.palette()["ramp"], height=560)
-    fig.update_layout(coloraxis_colorbar_title="Entities per cell")
-    if fig.frames:  # open on the latest year
-        fig.data[0].update(fig.frames[-1].data[0].to_plotly_json())
-        fig.layout.sliders[0].active = len(fig.frames) - 1
+    fig = ui.density_map(frames, "entities", IOWA_CENTER, 6, 560,
+                         animation_frame="year", radius=12)
+    if fig.frames:  # open on the latest year, not 1990
+        last = len(fig.frames) - 1
+        fig = go.Figure(data=fig.frames[last].data, layout=fig.layout, frames=fig.frames)
+        fig.layout.sliders[0].active = last
         fig.layout.sliders[0].currentvalue.prefix = "Effective through "
     ui.show(fig, is_map=True)
-
+    
 
 def overview_page():
     flt = current_filters(st.session_state)
