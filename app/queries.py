@@ -220,25 +220,6 @@ def city_options(role="HEAD_OFFICE"):
         LIMIT 300
     """)
     
-@st.cache_data(ttl=CACHE_SECONDS)
-def city_points(city, state, role="HEAD_OFFICE", limit=5000):
-    c = _role(role)
-    return run(f"""
-        SELECT f.legal_name, t.category,
-               CAST(f.{c['lat']} AS DOUBLE PRECISION) AS lat,
-               CAST(f.{c['lon']} AS DOUBLE PRECISION) AS lon
-        FROM gold.fact_business_entity AS f
-        JOIN gold.dim_location AS l 
-            ON l.location_key = f.{c['loc']}
-        JOIN gold.dim_corporation_type AS t 
-            ON t.corporation_type_key = f.corporation_type_key
-        WHERE l.city = :city AND l.state = :state AND f.{c['status']} = 'OK'
-        ORDER BY MD5(f.legal_name)
-        LIMIT :limit
-    """, {"city": city, "state": state, "limit": limit}
-    )
-    
-    
 # registered agents
 
 @st.cache_data(ttl=CACHE_SECONDS)
