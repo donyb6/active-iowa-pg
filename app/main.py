@@ -37,6 +37,11 @@ with st.sidebar:
              format_func=str.title, key="f_dom")
     st.session_state["_year_bounds"] = (year_min, year_max)
     st.slider("Effective years", year_min, year_max, (year_min, year_max), key="f_years")
+    st.divider()
+    ui.section_label("Map style")
+    st.segmented_control("Map style", ["Auto", "Light", "Dark"], default="Auto",
+                         key="map_mode", label_visibility="collapsed")
+    st.caption(f"Auto currently detects: {ui.detected_theme() or 'nothing'}")
     st.caption("Only entities that are active today are included, so earlier years are "
                "undercounted.")
 
