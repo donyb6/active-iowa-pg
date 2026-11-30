@@ -66,7 +66,7 @@ def palette():
     return PALETTES[theme_type()]
 
 def category_colors():
-    return {CATEGORY_LABELS[k]: v for k, v in CATEGORY_LABELS.items()}
+    return {CATEGORY_LABELS[k]: CATEGORY_COLORS[k] for k in CATEGORY_LABELS}
 
 
 # text helpers
@@ -162,11 +162,12 @@ def style_fig(fig, height=None, is_map=False):
     else:
         fig.update_layout(margin=dict(l=8, r=8, t=8, b=8), title_font_size=15, title_x=0)
         fig.update_xaxes(gridcolor=p["grid"], linecolor=p["grid"], zerolinecolor=p["grid"])
-        fig.update_Yaxes(gridcolor=p["grid"], linecolor=p["grid"], zerolinecolor=p["grid"])
+        fig.update_yaxes(gridcolor=p["grid"], linecolor=p["grid"], zerolinecolor=p["grid"])
     return fig
 
 def show(fig, height=None, is_map=False, **kwargs):
-    st.plotly_chart(style_fig(fig, height, is_map), width="stretch", theme=None **kwargs)
+    """The one way pages draw a Plotly chart, so every chart follows the theme."""
+    st.plotly_chart(style_fig(fig, height, is_map), width="stretch", theme=None, **kwargs)
     
 
 _ACRONYMS = re.compile(r"\b(Llc|Lc|Llp|Lllp|Pllc|Pc|Lp|Usa)\b")
