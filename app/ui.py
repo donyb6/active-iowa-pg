@@ -98,6 +98,7 @@ footer{visibility:hidden}
 .ab-kpi{background:${card};border:1px solid ${border};border-top:3px solid ${kpi_top};border-radius:10px;padding:12px 14px}
 .ab-kpi b{display:block;font-size:26px;font-weight:600;margin-top:4px}
 .ab-brand{display:flex;gap:10px;align-items:center}
+.ab-sidebar-identity{padding-bottom:16px}
 .ab-logo{width:36px;height:36px;border-radius:10px;background:${accent}}
 .ab-big{font-size:34px;font-weight:600;line-height:1.1}
 .ab-tag{display:inline-block;border-radius:99px;padding:3px 10px;font-size:12px;border:1px solid ${border};margin:4px 6px 0 0}
@@ -139,11 +140,11 @@ def kpi_row(items):
     
 def sidebar_identity(total):
     st.markdown(
-        '<div class="ab-brand"><div class="ab-logo"></div><div>'
+        '<div class="ab-sidebar-identity"><div class="ab-brand"><div class="ab-logo"></div><div>'
         '<div style="font-weight:600;font-size:15px">Iowa Business Atlas</div>'
         '<div class="ab-eyebrow">Active entities</div></div></div>'
         f'<div style="margin-top:16px"><div class="ab-big">{int(total):,}</div>'
-        '<div class="ab-muted">active entities, Iowa Data Hub snapshot</div></div>',
+        '<div class="ab-muted">active entities, Iowa Data Hub snapshot</div></div></div>',
         unsafe_allow_html=True)
     
 
