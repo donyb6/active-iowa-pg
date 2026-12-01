@@ -1,15 +1,21 @@
 import re
-from html import escape
-from string import Template, capwords
-
 import numpy as np
 import pandas as pd
 import plotly.express as px
 import streamlit as st
+import base64
+
+from html import escape
+from string import Template, capwords
+from pathlib import Path
+
 
 FONT = "Google Sans Flex, Inter, system-ui, sans-serif"
 MONO = "JetBrains Mono, ui-monospace, Consolas, monospace"
 GRID = "rgba(128,128,128,0.25)"
+LOGO_PATH = Path(__file__).resolve().parent.parent / "img" / "Flag_of_iowa.svg.webp"
+_MIME = {".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg",
+         ".jpeg": "image/jpeg", ".svg": "image/svg+xml"}
 
 PALETTES = {
     "dark": {
@@ -122,6 +128,7 @@ h1.ab-title{font-size:28px!important;font-weight:600!important;margin:2px 0 0!im
 .ab-kpi b{display:block;font-size:26px;font-weight:600;margin-top:4px}
 .ab-brand{display:flex;gap:10px;align-items:center}
 .ab-logo{width:36px;height:36px;border-radius:10px;background:${accent}}
+.ab-flag{display:block;height:36px;width:auto;border-radius:4px;border:1px solid rgba(128,128,128,.4)}
 .ab-big{font-size:34px;font-weight:600;line-height:1.1}
 .ab-tag{display:inline-block;border-radius:99px;padding:3px 10px;font-size:12px;border:1px solid rgba(128,128,128,.4);margin:4px 6px 0 0}
 .ab-fact{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid rgba(128,128,128,.25);font-size:14px}
@@ -164,13 +171,22 @@ def kpi_row(items):
             f'<b>{escape(str(i["value"]))}</b>{hint}</div>')
     st.markdown(f'<div class="ab-kpis">{"".join(tiles)}</div>', unsafe_allow_html=True)
 
+@st.cache_data
+def _logo_data_uri():
+    if not LOGO_PATH.exists():
+        return None
+    mime = _MIME.get(LOGO_PATH.suffix.lower(), "image/png")
+    return f"data:{mime};base64,{base64.b64encode(LOGO_PATH.read_bytes()).decode()}"
 
 def sidebar_identity(total):
+    uri = _logo_data_uri()
+    logo = (f'<img class="ab-flag" src="{uri}" alt="Flag of Iowa">' if uri
+            else '<div class="ab-logo"></div>')
     st.markdown(
-        '<div class="ab-brand"><div class="ab-logo"></div><div>'
+        f'<div class="ab-brand">{logo}<div>'
         '<div style="font-weight:600;font-size:15px">Iowa Business Atlas</div>'
         '<div class="ab-eyebrow">Active entities</div></div></div>'
-        f'<div style="margin-top:16px"><div class="ab-big">{int(total):,}</div>'
+        f'<div style="margin-top:16px;margin-bottom:16px"><div class="ab-big">{int(total):,}</div>'
         '<div class="ab-muted">active entities, Iowa Data Hub snapshot</div></div>',
         unsafe_allow_html=True)
 
