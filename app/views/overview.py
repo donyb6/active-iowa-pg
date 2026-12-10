@@ -66,7 +66,7 @@ def overview_page():
     known, iowa = int(k["known_head_offices"]), int(k["iowa_head_offices"])
     all_total = int(meta["total_entities"])
     kpis = [
-        {"label": "Active entities", "value": f"{total:,}", "accent": ui.palette()["accent"],
+        {"label": "Active entities", "value": f"{total:,}",
          "hint": f"of {all_total:,}" if total != all_total else ""},
     ]
     category_share = _category_share_kpi(flt, total)
@@ -74,7 +74,7 @@ def overview_page():
         kpis.append(category_share)
     kpis.extend([
         {"label": "Head office in Iowa", "value": pct(iowa, known) if known else "n/a"},
-        {"label": "Effective, last 12 months", "value": f"{int(k['new_last_12_months']):,}"},
+        {"label": "Last 12 months", "value": f"{int(k['new_last_12_months']):,}"},
         {"label": "Iowa cities", "value": f"{int(k['iowa_cities']):,}"},
         {"label": "Registered agents", "value": f"{int(k['agents']):,}"},
     ])
