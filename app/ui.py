@@ -2,6 +2,7 @@ import re
 import numpy as np
 import pandas as pd
 import plotly.express as px
+import plotly.graph_objects as go
 import streamlit as st
 import base64
 
@@ -214,7 +215,7 @@ def filter_note(flt):
 
 
 # charts
-def style_fig(fig, height=None, is_map=False):
+def style_fig(fig, height=None, is_map=False, margin=None):
     fig.update_layout(
         paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
         font=dict(family=FONT, size=13),
@@ -228,8 +229,9 @@ def style_fig(fig, height=None, is_map=False):
         fig.update_layout(margin=dict(l=8, r=8, t=8, b=8), title_font_size=15, title_x=0)
         for update_axes in (fig.update_xaxes, fig.update_yaxes):
             update_axes(gridcolor=GRID, linecolor=GRID, zerolinecolor=GRID)
+    if margin:
+        fig.update_layout(margin=margin)
     return fig
-
 
 def style_geo(fig):
     p = palette()
@@ -240,10 +242,9 @@ def style_geo(fig):
     return fig
 
 
-def show(fig, height=None, is_map=False, **kwargs):
-    st.plotly_chart(style_fig(fig, height, is_map), width="stretch", theme="streamlit",
-                    **kwargs)
-
+def show(fig, height=None, is_map=False, margin=None, **kwargs):
+    st.plotly_chart(style_fig(fig, height, is_map, margin), width="stretch",
+                    theme="streamlit", **kwargs)
 
 def density_map(df, value, center, zoom, height=560, animation_frame=None, radius=10):
     d = df.copy()
@@ -261,4 +262,44 @@ def density_map(df, value, center, zoom, height=560, animation_frame=None, radiu
         title="Entities per cell",
         tickvals=[float(np.log1p(t)) for t in ticks],
         ticktext=[f"{t:,}" for t in ticks]))
+    return fig
+
+def tidy_hbar(fig, headroom=1.22):
+    values = [float(v) for tr in fig.data for v in (tr.x if tr.x is not None else [])]
+    fig.update_traces(texttemplate="%{x:,}", textposition="outside", cliponaxis=False)
+    fig.update_layout(xaxis_title=None, yaxis_title=None)
+    fig.update_yaxes(showgrid=False, automargin=True)
+    if values:
+        fig.update_xaxes(range=[0, max(values) * headroom])
+    return fig
+
+
+def donut(df, label, value, colors, selected=None, height=340):
+    d = df.reset_index(drop=True)
+    if selected not in set(d[label]):
+        selected = None
+    total = float(d[value].sum())
+    share = d[value].astype(float) / total
+    grey = "rgba(128,128,128,0.35)"
+    on = [selected in (None, lab) for lab in d[label]]
+    fig = go.Figure(go.Pie(
+        labels=[f"{lab} · {s:.1%}" for lab, s in zip(d[label], share)],   # legend text
+        values=d[value], hole=0.58, sort=False,
+        marker=dict(colors=[colors.get(lab, "#8b93a1") if o else grey
+                            for lab, o in zip(d[label], on)]),
+        text=[f"{s:.1%}" if o else "" for s, o in zip(share, on)],
+        textinfo="text", textposition="inside", insidetextorientation="horizontal",
+        customdata=d[label],
+        hovertemplate="<b>%{customdata}</b><br>%{value:,} entities · %{percent}<extra></extra>"))
+    if selected:
+        row = d[d[label] == selected].iloc[0]
+        centre = f"<b>{int(row[value]):,}</b><br>{selected}<br>{row[value] / total:.1%}"
+    else:
+        centre = f"<b>{int(total):,}</b><br>entities"
+    fig.add_annotation(text=centre, x=0.5, y=0.5, showarrow=False, font=dict(size=15))
+    fig.update_layout(
+        showlegend=True, uniformtext=dict(minsize=11, mode="hide"),
+        legend=dict(orientation="h", yanchor="top", y=-0.02, xanchor="center", x=0.5,
+                    itemclick=False, itemdoubleclick=False))
+    show(fig, height, margin=dict(l=8, r=8, t=8, b=84), config={"displayModeBar": False})
     return fig
