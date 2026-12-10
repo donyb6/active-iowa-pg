@@ -221,3 +221,7 @@ SELECT 'REGISTERED_AGENT',
 FROM gold.fact_business_entity
 WHERE ra_coord_status = 'OK'
 GROUP BY 1, 2, 3;
+
+CREATE TABLE gold.pipeline_meta AS
+SELECT MAX(loaded_at) AS refreshed_at, COUNT(*) AS silver_rows
+FROM silver.iowa_businesses;
