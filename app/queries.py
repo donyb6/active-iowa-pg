@@ -312,7 +312,7 @@ def app_meta():
         SELECT COUNT(*) AS total_entities,
                MIN(d.calendar_year) AS year_min,
                MAX(d.calendar_year) AS year_max,
-               (SELECT MAX(loaded_at) FROM silver.iowa_businesses) AS refreshed_at
+               (SELECT MAX(refreshed_at) FROM gold.pipeline_meta) AS refreshed_at
         FROM gold.fact_business_entity AS f
         JOIN gold.dim_date AS d 
             ON d.date_key = f.effective_date_key    
