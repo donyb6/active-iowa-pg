@@ -163,55 +163,42 @@ def _place(r):
     return f"{text} {r['ho_zip']}" if pd.notna(r["ho_zip"]) and parts else text
 
 
-def _find(flt):
-    term = st.text_input("Search by organization name", key="geo_search",
-                         placeholder="Type at least three letters").strip()
-    if len(term) < 3:
-        st.info("Type at least three letters to search.")
+def _choose(i):
+    st.session_state["geo_pick"] = i
+
+
+def _back():
+    st.session_state["geo_pick"] = None
+
+
+def _org_map(res, sel=None, height=560):
+    mapped = res.dropna(subset=["lat", "lon"]).copy()
+    if mapped.empty:
+        st.info("None of these organizations has usable coordinates.")
         return
-    res = q.search_entities(term, flt).reset_index(drop=True)
-    if res.empty:
-        st.warning("No organizations match that search with the current filters.")
-        return
-    labels = [f"{ui.pretty_name(r['name'])} · {pretty_city(r['city'])}"
-              for _, r in res.iterrows()]
+    mapped["Name"] = mapped["name"].map(ui.pretty_name)
+    mapped["Category"] = mapped["category"].map(pretty_category)
+    mapped["City"] = mapped["city"].map(pretty_city)
+    if sel is not None and pd.notna(sel["lat"]):
+        center, zoom = {"lat": float(sel["lat"]), "lon": float(sel["lon"])}, 10
+    else:
+        center = {"lat": float(mapped["lat"].median()), "lon": float(mapped["lon"].median())}
+        zoom = 6
+    fig = px.scatter_map(
+        mapped, lat="lat", lon="lon", color="Category",
+        color_discrete_map=ui.category_colors(), hover_name="Name",
+        hover_data={"Category": True, "City": True, "lat": False, "lon": False},
+        center=center, zoom=zoom, height=height)
+    if sel is not None and pd.notna(sel["lat"]):
+        fig.add_trace(go.Scattermap(
+            lat=[sel["lat"]], lon=[sel["lon"]], mode="markers",
+            marker=dict(size=18, color=ui.palette()["accent"]),
+            hoverinfo="skip", showlegend=False))
+    ui.show(fig, is_map=True)
 
-    left, mid, right = st.columns([1.1, 2, 1.1], gap="medium")
-    with left:
-        st.caption(f"{len(res)} shown" + (" (refine the search to narrow it)"
-                                          if len(res) == 25 else ""))
-        with st.container(height=560, border=True):
-            i = st.radio("Matches", range(len(res)), format_func=lambda j: labels[j],
-                         label_visibility="collapsed")
-    sel = res.iloc[i]
 
-    with mid:
-        mapped = res.dropna(subset=["lat", "lon"]).copy()
-        if mapped.empty:
-            st.info("None of these organizations has usable coordinates.")
-        else:
-            mapped["Name"] = mapped["name"].map(ui.pretty_name)
-            mapped["Category"] = mapped["category"].map(pretty_category)
-            mapped["City"] = mapped["city"].map(pretty_city)
-            if pd.notna(sel["lat"]):
-                center, zoom = {"lat": float(sel["lat"]), "lon": float(sel["lon"])}, 9
-            else:
-                center = {"lat": float(mapped["lat"].median()),
-                          "lon": float(mapped["lon"].median())}
-                zoom = 6
-            fig = px.scatter_map(
-                mapped, lat="lat", lon="lon", color="Category",
-                color_discrete_map=ui.category_colors(), hover_name="Name",
-                hover_data={"Category": True, "City": True, "lat": False, "lon": False},
-                center=center, zoom=zoom, height=560)
-            if pd.notna(sel["lat"]):
-                fig.add_trace(go.Scattermap(
-                    lat=[sel["lat"]], lon=[sel["lon"]], mode="markers",
-                    marker=dict(size=18, color=ui.palette()["accent"]),
-                    hoverinfo="skip", showlegend=False))
-            ui.show(fig, is_map=True)
-
-    with right, st.container(border=True):
+def _org_card(sel):
+    with st.container(border=True):
         ui.section_label("Selected organization")
         st.subheader(ui.pretty_name(sel["name"]))
         tag_list = [pretty_category(sel["category"])]
@@ -232,7 +219,48 @@ def _find(flt):
         if sel["ho_city_corrected"]:
             notes.append("City standardized")
         notes.append("On the map" if pd.notna(sel["lat"]) else "No usable coordinates")
-        section = st.container()
-        with section:
-            ui.section_label("Data notes")
-            st.markdown(ui.tags(notes), unsafe_allow_html=True)                                   
+        ui.section_label("Data notes")
+        st.markdown(ui.tags(notes), unsafe_allow_html=True)
+
+
+def _find(flt):
+    term = st.text_input("Search by organization name", key="geo_search",
+                         placeholder="Type at least three letters").strip()
+    if len(term) < 3:
+        st.session_state["geo_pick"] = None
+        st.info("Type at least three letters to search.")
+        return
+    res = q.search_entities(term, flt).reset_index(drop=True)
+    if res.empty:
+        st.session_state["geo_pick"] = None
+        st.warning("No organizations match that search with the current filters.")
+        return
+
+    sig = (term, flt)
+    if st.session_state.get("geo_sig") != sig:
+        st.session_state["geo_sig"] = sig
+        st.session_state["geo_pick"] = None
+    pick = st.session_state.get("geo_pick")
+    if pick is not None and not 0 <= pick < len(res):
+        pick = None
+
+    if pick is None:
+        left, right = st.columns([1, 2], gap="medium")
+        with left:
+            more = " (refine the search to narrow it)" if len(res) == 25 else ""
+            st.caption(f"{len(res)} matches{more}. Select one to see it on the map.")
+            with st.container(height=min(520, 56 * len(res) + 24), border=True):
+                for i, r in res.iterrows():
+                    st.button(f"{ui.pretty_name(r['name'])} · {pretty_city(r['city'])}",
+                              key=f"geo_pick_{i}", on_click=_choose, args=(i,),
+                              width="stretch")
+        with right:
+            _org_map(res)
+    else:
+        sel = res.iloc[pick]
+        st.button("← Back to results", key="geo_back", on_click=_back)
+        mid, card = st.columns([3, 1.1], gap="medium")
+        with mid:
+            _org_map(res, sel, height=620)
+        with card:
+            _org_card(sel)
