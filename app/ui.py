@@ -124,7 +124,7 @@ footer{visibility:hidden}
 h1.ab-title{font-size:28px!important;font-weight:600!important;margin:2px 0 0!important;padding:0!important;line-height:1.2!important}
 .ab-pill{display:inline-flex;gap:6px;align-items:center;border:1px solid rgba(34,197,94,.55);background:rgba(34,197,94,.14);color:inherit;border-radius:99px;padding:4px 12px;font-size:12px}
 .ab-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:14px}
-.ab-kpi{background:rgba(128,128,128,.08);border:1px solid rgba(128,128,128,.35);border-top:3px solid ${kpi_top};border-radius:10px;padding:12px 14px}
+.ab-kpi{padding:4px 2px}
 .ab-kpi b{display:block;font-size:26px;font-weight:600;margin-top:4px}
 .ab-brand{display:flex;gap:10px;align-items:center}
 .ab-logo{width:36px;height:36px;border-radius:10px;background:${accent}}
@@ -160,13 +160,12 @@ def page_header(eyebrow, title, right=""):
 
 
 def kpi_row(items):
-    """items: [{'label': ..., 'value': ..., 'hint': optional, 'accent': optional colour}]"""
+    """items: [{'label': ..., 'value': ..., 'hint': optional}]"""
     tiles = []
     for i in items:
-        top = i.get("accent") or palette()["kpi_top"]
         hint = f'<div class="ab-muted">{escape(i["hint"])}</div>' if i.get("hint") else ""
         tiles.append(
-            f'<div class="ab-kpi" style="border-top-color:{top}">'
+            '<div class="ab-kpi">'
             f'<span class="ab-eyebrow">{escape(i["label"])}</span>'
             f'<b>{escape(str(i["value"]))}</b>{hint}</div>')
     st.markdown(f'<div class="ab-kpis">{"".join(tiles)}</div>', unsafe_allow_html=True)
