@@ -8,7 +8,7 @@ from sqlalchemy import text
 from config.db import get_session
 
 SQL_FILES = ["city_correction.sql", "intl_city_corrections.sql",
-             "intl_overrides.sql", "silver_layer.sql"]
+             "intl_overrides.sql", "silver_ddl.sql"]
 
 session = get_session()
 
