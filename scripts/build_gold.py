@@ -9,7 +9,7 @@ from config.db import get_session
                 
 session = get_session()
 try:
-    session.execute(text((ROOT / "sql" / "gold_layer.sql").read_text()))
+    session.execute(text((ROOT / "sql" / "gold_ddl.sql").read_text()))
     session.commit()
     for table in ["dim_date", "dim_corporation_type", "dim_location",
                   "fact_business_entity", "agg_registered_agents", "agg_map_grid"]:
