@@ -83,7 +83,7 @@ def overview_page():
         tiles.append({"label": share["label"], "value": share["value"],
                       "hint": share["hint"]})
     tiles += [
-        {"label": "Head office in Iowa", "value": pct(iowa, known) if known else "n/a"},
+        {"label": "H.Offices in Iowa", "value": pct(iowa, known) if known else "n/a"},
         {"label": "Last 12 months", "value": f"{int(k['new_last_12_months']):,}"},
         {"label": "Iowa cities", "value": f"{int(k['iowa_cities']):,}"},
         {"label": "Registered agents", "value": f"{int(k['agents']):,}"},
