@@ -1,5 +1,3 @@
-from dataclasses import replace
-
 import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
@@ -14,25 +12,12 @@ TINY = {"COOPERATIVE", "FINANCIAL & INSURANCE", "OTHER", "UNKNOWN"}
 
 
 def _cumulative(df):
-    """cells x years: running totals. each frame shows 'effective through that year'"""
     pv = df.pivot_table(index=["lat", "lon"], columns="year", values="entities",
                         aggfunc="sum", fill_value=0)
     years = range(int(pv.columns.min()), int(pv.columns.max()) + 1)
     pv = pv.reindex(columns=years, fill_value=0).cumsum(axis=1)
     out = pv.reset_index().melt(id_vars=["lat", "lon"], var_name="year", value_name="entities")
     return out[out["entities"] > 0]
-
-
-def _category_share_kpi(flt, total):
-    if len(flt.categories) != 1:
-        return None
-
-    denominator_filter = replace(flt, categories=())
-    denominator = int(q.kpis(denominator_filter).iloc[0]["total_entities"])
-    return {
-        "label": f"{pretty_category(flt.categories[0])} share",
-        "value": pct(total, denominator),
-    }
 
 
 def _timeline_map(flt):
@@ -43,13 +28,12 @@ def _timeline_map(flt):
     frames = _cumulative(df)
     fig = ui.density_map(frames, "entities", IOWA_CENTER, 6, 560,
                          animation_frame="year", radius=12)
-    if fig.frames:  # open on the latest year, not 1990
+    if fig.frames:
         last = len(fig.frames) - 1
         fig = go.Figure(data=fig.frames[last].data, layout=fig.layout, frames=fig.frames)
         fig.layout.sliders[0].active = last
         fig.layout.sliders[0].currentvalue.prefix = "Effective through "
     ui.show(fig, is_map=True)
-    
 
 def overview_page():
     flt = current_filters(st.session_state)
@@ -57,7 +41,7 @@ def overview_page():
     ui.page_header("Iowa Data Hub · Active business entities", "Overview",
                    ui.freshness(meta["refreshed_at"]))
     ui.filter_note(flt)
-    
+
     k = q.kpis(flt).iloc[0]
     total = int(k["total_entities"])
     if total == 0:
@@ -65,26 +49,21 @@ def overview_page():
         return
     known, iowa = int(k["known_head_offices"]), int(k["iowa_head_offices"])
     all_total = int(meta["total_entities"])
-    kpis = [
+    ui.kpi_row([
         {"label": "Active entities", "value": f"{total:,}",
          "hint": f"of {all_total:,}" if total != all_total else ""},
-    ]
-    category_share = _category_share_kpi(flt, total)
-    if category_share:
-        kpis.append(category_share)
-    kpis.extend([
+        {"label": "LLC share", "value": pct(k["llcs"], total)},
         {"label": "Head office in Iowa", "value": pct(iowa, known) if known else "n/a"},
         {"label": "Last 12 months", "value": f"{int(k['new_last_12_months']):,}"},
         {"label": "Iowa cities", "value": f"{int(k['iowa_cities']):,}"},
         {"label": "Registered agents", "value": f"{int(k['agents']):,}"},
     ])
-    ui.kpi_row(kpis)
-    
+
     by_year = q.entities_by_year(flt).copy()
     by_year["category_label"] = by_year["category"].map(pretty_category)
     top = q.top_cities("HEAD_OFFICE", "IOWA", 10, flt).copy()
     top["city_label"] = top["city"].map(pretty_city)
-    
+
     left, right = st.columns([2, 1], gap="medium")
     with left:
         with st.container(border=True):
@@ -110,10 +89,9 @@ def overview_page():
             else:
                 fig = px.bar(top.sort_values("entities"), x="entities", y="city_label",
                              orientation="h", color_discrete_sequence=[ui.palette()["kpi_top"]])
-                fig.update_traces(texttemplate="%{x:,}", textposition="outside")
-                fig.update_layout(xaxis_title=None, yaxis_title=None)
+                ui.tidy_hbar(fig)
                 ui.show(fig, height=290)
-                
+
     c1, c2, c3 = st.columns(3, gap="medium")
     with c1, st.container(border=True):
         ui.section_label("Entities by category")
@@ -122,19 +100,17 @@ def overview_page():
         cat = (cat.groupby("group", as_index=False)["entities"].sum()
                   .sort_values("entities", ascending=False))
         cat["label"] = cat["group"].map(pretty_category)
-        fig = px.pie(cat, names="label", values="entities", hole=0.55, color="label",
-                     color_discrete_map=ui.category_colors())
-        fig.update_traces(textinfo="label+percent", sort=False)
-        fig.update_layout(showlegend=False)
-        ui.show(fig, height=300)
+        picked = st.pills("Highlight a category", cat["label"].tolist(),
+                          selection_mode="single", key="cat_highlight",
+                          label_visibility="collapsed")
+        ui.donut(cat, "label", "entities", ui.category_colors(), picked)
     with c2, st.container(border=True):
         ui.section_label("Where head offices are")
         reg = q.region_split("HEAD_OFFICE", flt).copy()
         reg["label"] = reg["region_group"].map(ui.REGION_LABELS)
         fig = px.bar(reg.sort_values("entities"), x="entities", y="label", orientation="h",
                      color_discrete_sequence=[ui.palette()["kpi_top"]])
-        fig.update_traces(texttemplate="%{x:,}", textposition="outside")
-        fig.update_layout(xaxis_title=None, yaxis_title=None)
+        ui.tidy_hbar(fig)
         ui.show(fig, height=300)
     with c3, st.container(border=True):
         ui.section_label("Key findings")
