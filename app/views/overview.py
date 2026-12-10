@@ -1,3 +1,5 @@
+from dataclasses import replace
+
 import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
@@ -9,6 +11,29 @@ from app.ui import pct, pretty_category, pretty_city
 
 IOWA_CENTER = {"lat": 41.9, "lon": -93.4}
 TINY = {"COOPERATIVE", "FINANCIAL & INSURANCE", "OTHER", "UNKNOWN"}
+
+
+def _share_tile(flt):
+    all_cats = set(q.category_share()["category"])
+    picked = set(flt.categories)
+    if not picked or picked >= all_cats:
+        target = "LLC"
+    elif len(picked) == 1:
+        target = next(iter(picked))
+    else:
+        return None
+    base = q.category_share(replace(flt, categories=()))
+    whole = float(base["entities"].sum())
+    if whole == 0:
+        return None
+    part = float(base.loc[base["category"] == target, "entities"].sum())
+    share = part / whole
+    return {
+        "target": target,
+        "label": f"{pretty_category(target)} share",
+        "value": f"{share:.2%}" if share < 0.01 else f"{share:.1%}",
+        "hint": f"of {int(whole):,}",
+    }
 
 
 def _cumulative(df):
@@ -35,6 +60,7 @@ def _timeline_map(flt):
         fig.layout.sliders[0].currentvalue.prefix = "Effective through "
     ui.show(fig, is_map=True)
 
+
 def overview_page():
     flt = current_filters(st.session_state)
     meta = q.app_meta().iloc[0]
@@ -49,15 +75,20 @@ def overview_page():
         return
     known, iowa = int(k["known_head_offices"]), int(k["iowa_head_offices"])
     all_total = int(meta["total_entities"])
-    ui.kpi_row([
-        {"label": "Active entities", "value": f"{total:,}",
-         "hint": f"of {all_total:,}" if total != all_total else ""},
-        {"label": "LLC share", "value": pct(k["llcs"], total)},
+    share = _share_tile(flt)
+
+    tiles = [{"label": "Active entities", "value": f"{total:,}",
+              "hint": f"of {all_total:,}" if total != all_total else ""}]
+    if share:
+        tiles.append({"label": share["label"], "value": share["value"],
+                      "hint": share["hint"]})
+    tiles += [
         {"label": "Head office in Iowa", "value": pct(iowa, known) if known else "n/a"},
         {"label": "Last 12 months", "value": f"{int(k['new_last_12_months']):,}"},
         {"label": "Iowa cities", "value": f"{int(k['iowa_cities']):,}"},
         {"label": "Registered agents", "value": f"{int(k['agents']):,}"},
-    ])
+    ]
+    ui.kpi_row(tiles)
 
     by_year = q.entities_by_year(flt).copy()
     by_year["category_label"] = by_year["category"].map(pretty_category)
@@ -115,7 +146,10 @@ def overview_page():
     with c3, st.container(border=True):
         ui.section_label("Key findings")
         yearly = by_year.groupby("year")["entities"].sum().sort_index()
-        bullets = [f"**{pct(k['llcs'], total)}** of these entities are LLCs."]
+        bullets = []
+        if share:
+            bullets.append(f"{pretty_category(share['target'])} entities make up "
+                           f"**{share['value']}** of the total.")
         if known:
             bullets.append(f"**{pct(iowa, known)}** of entities with a known head office "
                            f"are based in Iowa.")
