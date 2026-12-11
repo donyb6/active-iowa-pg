@@ -2,7 +2,7 @@ from pathlib import Path
 from config.db import get_session
 from sqlalchemy import text
 
-sql = Path("schema.sql").read_text()
+sql = Path("bronze_ddl.sql").read_text()
 
 session = get_session()
 try:
