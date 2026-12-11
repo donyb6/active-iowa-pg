@@ -126,7 +126,7 @@ active_iowa_pg/
 **Requirements:** PostgreSQL with the `fuzzystrmatch` extension, and Python 3.12 or newer (developed on 3.14).
 
 ```
-pip install sqlalchemy psycopg2-binary python-dotenv pyyaml requests pandas plotly streamlit pytest graphviz
+pip install -r requirements.txt
 ```
 
 Create a `.env` file in the project root with either a full URL or the separate parts:
@@ -148,7 +148,6 @@ python -m pytest -v                    # data quality tests
 streamlit run app/main.py              # open the dashboard
 ```
 
-The optional `python scripts/export_erd.py` redraws the ERD as a PDF and PNG (needs the Graphviz program installed).
 
 ## Deployment
 
