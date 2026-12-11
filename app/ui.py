@@ -14,7 +14,7 @@ from pathlib import Path
 FONT = "Google Sans Flex, Inter, system-ui, sans-serif"
 MONO = "JetBrains Mono, ui-monospace, Consolas, monospace"
 GRID = "rgba(128,128,128,0.25)"
-LOGO_PATH = Path(__file__).resolve().parent.parent / "img" / "Flag_of_iowa.svg.webp"
+LOGO_PATH = Path(__file__).resolve().parent.parent / "img" / "Flag_of_Iowa.svg.webp"
 _MIME = {".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg",
          ".jpeg": "image/jpeg", ".svg": "image/svg+xml"}
 
