@@ -139,7 +139,7 @@ DATABASE_URL=postgresql://user:password@localhost:5432/active_iowa
 ## Run the pipeline
 
 ```
-python scripts/download_data.py        # download and unzip the source file
+python scripts/extract_data.py        # download and unzip the source file
 python scripts/create_schema.py        # bronze, silver and gold schemas
 python scripts/load_bronze.py          # stream the JSON Lines into bronze
 python scripts/build_silver_layer.py   # correction tables, then silver
