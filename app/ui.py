@@ -180,8 +180,7 @@ def _logo_data_uri():
 
 def sidebar_identity(total):
     uri = _logo_data_uri()
-    logo = (f'<img class="ab-flag" src="{uri}" alt="Flag of Iowa">' if uri
-            else '<div class="ab-logo"></div>')
+    logo = f'<img class="ab-flag" src="{uri}" alt="Flag of Iowa">'
     st.markdown(
         f'<div class="ab-brand">{logo}<div>'
         '<div style="font-weight:600;font-size:15px">Iowa Business Atlas</div>'
