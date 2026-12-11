@@ -60,7 +60,7 @@ with st.container(key="about_me"):
             "[GitHub](https://github.com/donyb6) · "
             "[obengdboako@gmail.com](mailto:obengdboako@gmail.com) "
         )
-        st.caption("FBI Crime Data Explorer")
+        st.caption("Iowa Business Atlas")
 
 pages = [
     st.Page(overview.overview_page, title="Overview", icon=":material/dashboard:", default=True),

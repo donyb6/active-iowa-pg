@@ -4,7 +4,7 @@ An end-to-end data engineering project on every active business entity registere
 
 ![Overview page](docs/screenshots/overview.png)
 
-**Live demo:** _add link_
+**Live demo:** [https://iowa-business-atlas.streamlit.app/]
 
 ## Highlights
 
