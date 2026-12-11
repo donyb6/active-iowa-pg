@@ -114,7 +114,7 @@ active_iowa_pg/
 │   └── views/                 # overview.py, geography.py
 ├── config/                    # db.py (connection), data.yaml (source settings)
 ├── sql/                       # silver and gold builds, correction tables, overrides
-├── scripts/                   # download, create_schema, load_bronze, build_silver_layer, build_gold, export_erd
+├── scripts/                   # download, create_schema, load_bronze, build_silver_layer, build_gold
 ├── tests/                     # data quality, gold and app tests
 ├── docs/                      # ERD and screenshots
 ├── img/                       # Flag of Iowa
