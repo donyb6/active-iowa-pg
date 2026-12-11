@@ -171,16 +171,21 @@ def kpi_row(items):
             f'<b>{escape(str(i["value"]))}</b>{hint}</div>')
     st.markdown(f'<div class="ab-kpis">{"".join(tiles)}</div>', unsafe_allow_html=True)
 
-@st.cache_data
 def _logo_data_uri():
-    if not LOGO_PATH.exists():
+    try:
+        if not LOGO_PATH.is_file():
+            return None
+        mime = _MIME.get(LOGO_PATH.suffix.lower(), "image/png")
+        encoded = base64.b64encode(LOGO_PATH.read_bytes()).decode("ascii")
+        return f"data:{mime};base64,{encoded}"
+    except OSError:
         return None
-    mime = _MIME.get(LOGO_PATH.suffix.lower(), "image/png")
-    return f"data:{mime};base64,{base64.b64encode(LOGO_PATH.read_bytes()).decode()}"
+
 
 def sidebar_identity(total):
     uri = _logo_data_uri()
-    logo = f'<img class="ab-flag" src="{uri}" alt="Flag of Iowa">'
+    logo = (f'<img class="ab-flag" src="{uri}" alt="Flag of Iowa">'
+            if uri else '<span class="ab-logo">:material/map:</span>')
     st.markdown(
         f'<div class="ab-brand">{logo}<div>'
         '<div style="font-weight:600;font-size:15px">Iowa Business Atlas</div>'
